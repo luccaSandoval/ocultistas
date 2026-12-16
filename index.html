@@ -308,8 +308,8 @@ function turnos(c,extra){
  return [{role:'user',content:`${BASE}\n\n${AG[c.agent].regras}\n${extra}\nHoje é ${hoje()}.\n\nA conversa começa agora.`},...ts]}
 const COM_WEB='A pesquisa na web está ligada nesta resposta: use-a para fatos atuais.',SEM_WEB='A pesquisa na web não está disponível agora: avise que está respondendo de memória, sem fontes atuais.';
 async function chama(r,who,tarefa,signal){
- const nome=AG[who].nome;
- if([...r.ds,...r.feitos].some(d=>d.who===who))throw new Error(nome+' já foi chamado nesta resposta. Conclua com o que você recebeu.');
+ const nome=AG[who].nome,fim=AG[who].art==='a'?'a':'o';
+ if([...r.ds,...r.feitos].some(d=>d.who===who))throw new Error(nome+' já foi chamad'+fim+' nesta resposta. Conclua com o que você recebeu.');
  const d={r:'d',who,task:String(tarefa||'').slice(0,12000),t:''},busca=who==='vidente'&&temWeb;r.ds.push(d);desenhaVivo();estados();
  try{const op={cache:false,signal,onText:({text})=>{const antes=d.t;d.t=text;desenhaVivo();if(!antes)estados()}};if(busca)op.webSearch=true;
   const x=await sample([{role:'user',content:`${BASE}\n\n${AG[who].regras}\n${who==='vidente'?(busca?COM_WEB:SEM_WEB):''}\nHoje é ${hoje()}.\nO Arcano está chamando você. Faça a tarefa sem perguntas, adotando escolhas sensatas e declarando-as.\n\nTarefa:\n${d.task}`}],op);
