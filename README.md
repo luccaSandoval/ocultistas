@@ -6,7 +6,7 @@ Uma equipe de agentes de IA que vive numa biblioteca 3D. Você conversa com eles
 |---|---|---|
 | Arcano | Planeja, delega e confere | Ativo |
 | Alquimista | Cria e corrige código | Ativo |
-| Vidente | Pesquisa | Em breve |
+| Vidente | Pesquisa na web com fontes | Ativa |
 | Ampulheta | Rotinas agendadas | Em breve |
 | Selo | Revisão e segurança | Em breve |
 
