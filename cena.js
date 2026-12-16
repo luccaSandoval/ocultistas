@@ -142,6 +142,17 @@ const Z={k:'vidente',g:G(0,0,-1.75),casa:V(0,0,-1.75),pts:[[V(0,0,-2.85),PI],[V(
  const ci=M(rosca(.425,.03,40),OURO,0,.95,0,g);ci.rotation.x=PI/2;
  M(torno([[.62,.92],[.53,1.15],[.42,1.42],[.22,1.66]],40),cl,0,0,0,g);M(rosca(.62,.016,48),prata,0,.93,0,g).rotation.x=PI/2;
  const h=Z.cab=G(0,1.9,0,g);M(esf(.265,28,22),pele,0,0,.06,h).scale.set(1,1.2,1);const na=M(new T.ConeGeometry(.035,.1,12),pele,0,-.05,.33,h);na.rotation.x=.25;const bo=M(esf(.05,14,10),mat('#a35a62'),0,-.15,.29,h);bo.scale.set(1,.35,.4);
+ /* cabelo: topo da cabeça e mechas onduladas caindo sobre os ombros */
+ const ca=mat('#5a2d22',{roughness:.5}),cb=mat('#74402c',{roughness:.5});
+ M(new T.SphereGeometry(.285,32,16,0,PI*2,0,1.02),ca,0,.012,.05,h).scale.set(1.02,1.2,1.04);
+ M(torno([[.3,-.5],[.315,-.2],[.31,.1],[.25,.28]],30,.95,PI*2-1.9),new T.MeshStandardMaterial({color:'#5a2d22',roughness:.5,side:T.DoubleSide}),0,0,.02,h);
+ const mecha=(pts,r,m)=>{const n=26,k=8,g=new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p=>V(...p))),n,r,k),c=g.parameters.path,p=g.attributes.position;
+  for(let i=0;i<=n;i++){const o=c.getPointAt(i/n),f=i<n*.6?1:Math.max(.06,1-((i/n-.6)/.4)**1.6);for(let j=0;j<=k;j++){const q=i*(k+1)+j;p.setXYZ(q,o.x+(p.getX(q)-o.x)*f,o.y+(p.getY(q)-o.y)*f,o.z+(p.getZ(q)-o.z)*f)}}
+  g.computeVertexNormals();M(g,m,0,0,0,h)};
+ for(const l of[-1,1]){
+  mecha([[l*.05,.31,.2],[l*.2,.2,.25],[l*.265,0,.25],[l*.27,-.25,.32],[l*.215,-.5,.46],[l*.27,-.75,.55],[l*.215,-.98,.6]],.062,ca);
+  mecha([[l*.1,.3,.16],[l*.25,.16,.2],[l*.3,-.06,.2],[l*.32,-.3,.3],[l*.3,-.52,.42],[l*.35,-.74,.5],[l*.3,-.9,.56]],.06,cb);
+  mecha([[l*.04,.3,.215],[l*.17,.2,.275],[l*.235,.03,.28],[l*.235,-.2,.32],[l*.26,-.42,.44],[l*.205,-.64,.53],[l*.245,-.84,.59]],.036,cb)}
  /* véu: aberto na frente, caindo pelas costas */
  const ve=new T.MeshStandardMaterial({color:'#4b8bd0',roughness:.7,side:T.DoubleSide});M(torno([[.62,-.85],[.46,-.45],[.36,-.15],[.35,.12],[.27,.34],[.12,.46],[0,.49]],36,.78,PI*2-1.56),ve,0,0,0,h);
  const ar=M(rosca(.335,.02,40),OURO,0,.17,.01,h);ar.rotation.x=PI/2-.12;M(new T.OctahedronGeometry(.05),luz('#84c1ff',1.4),0,.17,.35,h).scale.y=1.6;
@@ -244,9 +255,9 @@ function vive(dt,t){
    Z.chega=Math.max(0,Z.chega-dt/3.2);const q=1-Z.chega,u=q*q*(3-2*q);Z.g.position.set(-2.2*(1-u),4.02*(1-u)+s(u*PI)*.5,-3.45+(1.7*u));Z.yaw=0;n.dx=n.ex=-1.1;n.dz=-.9;n.ez=.9;est_=1;if(Math.random()<.7)solta(Z.g.position.x,Z.g.position.y+.2,Z.g.position.z,'#84c1ff',{e:.9,vy:-.3,s:.24});if(!Z.chega){Z.g.position.copy(Z.casa);estouro(0,1.4,-1.2,'#84c1ff',26)}}
   pose(Z,n,dt);Z.lift=amort(Z.lift,l,4,dt);Z.c.position.y=Z.lift+s(t*1.3)*.012;Z.c.rotation.z=mov?s(Z.passo)*.025:0;
   Z.bola.position.y=amort(Z.bola.position.y,y,3,dt);Z.giro=(Z.giro??0)+dt*(Z.vg=amort(Z.vg??.5,g,3,dt));Z.nevoa.forEach((m,i)=>{const a=Z.giro*(1+i*.3)+i*2.1;m.position.set(s(a)*.13,Math.cos(a*1.3)*.1,Math.cos(a)*.13)});
-  const M1=Z.nucleo.material;M1.emissiveIntensity=amort(M1.emissiveIntensity,br+s(t*5)*.2,4,dt);Z.aura.material.opacity=amort(Z.aura.material.opacity,.1+br*.07,4,dt);Z.visao.material.color.set(busca?'#7fd0ff':'#3d8fe0');
+  const M1=Z.nucleo.material;M1.emissiveIntensity=amort(M1.emissiveIntensity,br+s(t*5)*.2,4,dt);Z.aura.material.opacity=amort(Z.aura.material.opacity,.1+br*.07,4,dt);Z.visao.material.color.set(busca?'#1f78d8':'#3d8fe0');
   Z.ce=amort(Z.ce??0,est_,3,dt);Z.estrelas.forEach((p,i)=>{const a=Z.giro*.6+i*PI*2/14,r=1.05+(i%3)*.16;p.position.set(s(a)*r,1.75+s(a*2+i)*.42,Math.cos(a)*r);p.material.opacity=Z.ce*(.6+s(t*4+i*1.7)*.35)})}
- const liga=(c,k,l)=>{const b=est[k]!=='Parado';c.material.opacity=amort(c.material.opacity,b?.95:foco===k?.45:.14,4,dt);c.rotation.z+=dt*(b?.7:.08);l.intensity=amort(l.intensity,b?8+s(t*6)*2:foco===k?4:2,5,dt)};
+ const liga=(c,k,l)=>{const b=est[k]!=='Parado';c.material.opacity=amort(c.material.opacity,b?.95:foco===k?.45:.14,4,dt);c.rotation.z+=dt*(b?.7:.08);l.intensity=amort(l.intensity,k==='vidente'&&b?3.2+s(t*4)*.5:b?8+s(t*6)*2:foco===k?4:2,5,dt)};
  liga(circA,'arcano',luzA);liga(circQ,'alquimista',luzQ);liga(circZ,'vidente',luzZ);
  for(const[f,b,o]of chamas){const q=1+s(t*11+o)*.1+s(t*23+o*2)*.07;if(f!==b)f.scale.y=1.9*q;b.material.opacity=.5*q}luzVela.intensity=16+s(t*9)*1+s(t*21)*.7;
  dorme.forEach((f,i)=>{f.scale.y=.92*(1+s(t*.8+i)*.008);f.rotation.y=s(t*.25+i*2)*.06});
