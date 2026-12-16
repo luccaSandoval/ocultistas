@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Os Ocultistas</title>
+<meta name="claude:search" content="Página de chat com uma equipe de agentes de IA em 3D, dentro de uma biblioteca animada. A pessoa clica no Arcano, que planeja e coordena, ou no Alquimista, que programa, e conversa com cada um; eles andam pela sala, pensam, preparam poções e se animam enquanto respondem. Visual escuro, com velas, livros e dourado. Também: chatbot com personagens 3D, sala virtual de agentes, assistentes.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Grenze+Gotisch:wght@500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1d1117;--panel:#26171f;--lift:#35212b;--line:#573a41;--ink:#f3e8d5;--soft:#c9b5a6;--gold:#d9ad5b;--roxo:#bd98ff;--verde:#86da7e;--cor:var(--roxo);--fundo:#46306b}
+[data-quem=alquimista]{--cor:var(--verde);--fundo:#245034}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",Candara,sans-serif;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr)}
+h1,h2,.nome{font-family:"Grenze Gotisch","Palatino Linotype",serif;font-weight:600;line-height:1.05;margin:0}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;background:none;border:1px solid var(--line);border-radius:6px;padding:6px 14px}
+button:hover{background:var(--lift)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* biblioteca */
+#cena{position:relative;background:#2a1618;overflow:hidden;border-bottom:3px solid #7d5a2b}
+#livros{position:absolute;inset:0;width:100%;height:100%}
+#cena h1{position:relative;font-size:28px;color:var(--gold);padding:8px 16px 4px}
+#nichos{position:relative;display:grid;grid-template:minmax(0,1fr)/1fr 1fr .5fr;gap:8px;padding:0 12px;height:clamp(190px,32vh,300px)}
+#vagos{display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:4px;padding-bottom:6px}
+.nicho{position:relative;display:flex;flex-direction:column;align-items:center;padding:0;border:0;border-radius:0;text-align:center;background:none!important}
+.nicho svg{flex:1;min-height:0;width:100%;display:block}
+.nicho .placa{width:100%;background:#140b10;border-top:2px solid #7d5a2b;padding:3px 4px 5px;line-height:1.15}
+.nicho .nome{font-size:23px;display:block}
+.nicho .estado{font-size:14px;color:var(--soft);display:block}
+.ativo .moldura{stroke:#7d5a2b;transition:stroke .2s}
+.ativo[aria-pressed=true] .moldura{stroke:var(--gold);stroke-width:7}
+.ativo[aria-pressed=true] .placa{border-color:var(--gold)}
+.ativo[aria-pressed=true] .nome,.ocupado .estado{color:var(--cor)}
+.vago .placa{font-size:13px;color:var(--soft);padding:1px 2px 2px;border-width:1px}
+.brilho{opacity:.28;transition:opacity .4s}.ocupado .brilho{opacity:.75}
+.flutua{animation:flutua 5s ease-in-out infinite}.f2{animation-delay:-1.7s}.f3{animation-delay:-3.2s}
+.ocupado .flutua{animation-duration:1.4s}
+.bolha{animation:sobe 4s linear infinite}.b2{animation-delay:-1.3s}.b3{animation-delay:-2.6s}
+.ocupado .bolha{animation-duration:1.1s}
+.olho{animation:pisca 6s infinite}
+@keyframes flutua{50%{transform:translateY(-9px)}}
+@keyframes sobe{from{transform:translateY(0);opacity:1}to{transform:translateY(-58px);opacity:0}}
+@keyframes pisca{0%,94%,100%{opacity:1}97%{opacity:.1}}
+
+/* conversa */
+#chat{display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--panel);position:relative}
+#topo{display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--line)}
+#topo div{flex:1}#topo h2{font-size:25px;color:var(--cor)}#topo p{margin:0;font-size:14px;color:var(--soft);line-height:1.2}
+#msgs{overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:16px;overscroll-behavior:contain}
+.eu{align-self:flex-end;max-width:85%;background:var(--fundo);padding:9px 14px;border-radius:14px 14px 3px 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ele{max-width:68ch;width:100%}
+.ele>.quem{font-family:"Grenze Gotisch",serif;font-size:19px;color:var(--cor);line-height:1.2}
+.deleg{max-width:68ch;width:100%;background:#1f2a20;border:1px solid #3e6845;border-radius:8px;padding:10px 14px}
+.deleg .quem{font-family:"Grenze Gotisch",serif;font-size:19px;color:var(--verde)}
+.deleg .tarefa{margin:0 0 6px;color:var(--soft);font-style:italic;overflow-wrap:anywhere}
+.deleg summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+.txt{overflow-wrap:anywhere}.txt.puro{white-space:pre-wrap}
+.txt>:first-child{margin-top:2px}.txt>:last-child{margin-bottom:0}
+.txt p,.txt ul,.txt ol{margin:.6em 0}.txt ul,.txt ol{padding-left:1.4em}
+.txt h1,.txt h2,.txt h3,.txt h4{font:700 19px/1.25 "Alegreya Sans",sans-serif;margin:1.1em 0 .4em}
+.txt a,.fontes a{color:var(--gold)}
+.txt code{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;background:#140b10;padding:1px 5px;border-radius:4px}
+.txt pre{background:#140b10;border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto;margin:0}.txt pre code{padding:0;background:none}
+.bloco{margin:.8em 0}.bloco button,.acoes button{min-height:36px;font-size:14px;padding:3px 10px;color:var(--soft)}
+.bloco button{margin-bottom:5px}
+.tab{overflow-x:auto}.txt table{border-collapse:collapse;font-size:15px}.txt th,.txt td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top}
+.txt blockquote{margin:.6em 0;padding-left:14px;border-left:2px solid var(--line);color:var(--soft)}
+.acoes{margin-top:6px}.fontes{font-size:14px;margin:.6em 0 0;padding-left:1.3em}
+.nota{font-size:15px;color:var(--soft);margin:4px 0 0}
+.erro{background:#512029;border-radius:8px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+#vazio{margin:auto 0;max-width:60ch}#vazio p{font-size:19px;margin:0 0 14px}
+#vazio button{display:block;width:100%;text-align:left;margin-bottom:8px;background:var(--lift)}
+#vazio button:hover{border-color:var(--cor)}
+#form{padding:10px 16px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#linha{display:flex;gap:8px;align-items:flex-end}
+#caixa{flex:1;resize:none;min-height:48px;max-height:160px;background:#170d12;border:1px solid var(--line);border-radius:8px;padding:11px 13px;line-height:1.45}
+#caixa::placeholder{color:#a38f86}
+#enviar{min-height:48px;background:var(--cor);color:#180d13;border:0;font-weight:700}
+#enviar:hover{filter:brightness(1.1)}
+#web{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;color:var(--soft);cursor:pointer}
+#web input{width:20px;height:20px;accent-color:var(--gold);margin:0}
+#aviso{font-size:14px;color:var(--gold);margin:6px 0 0}
+#lista{position:absolute;z-index:3;top:62px;right:12px;left:12px;max-width:440px;margin-left:auto;max-height:70%;overflow:auto;background:#170d12;border:1px solid var(--gold);border-radius:8px;padding:8px}
+.item{display:flex;gap:6px;align-items:center}.item+.item{margin-top:4px}
+.item .abre{flex:1;text-align:left;border-color:transparent;line-height:1.2}.item .abre[aria-current=true]{background:var(--lift)}
+.item .abre span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item small{color:var(--soft);font-size:13px}
+.item .apaga{font-size:14px;color:var(--soft)}.item .certeza{background:#7a2836;color:#fff}
+
+@media(min-width:900px){
+ body{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}
+ #cena{border-bottom:0;border-right:3px solid #7d5a2b;display:grid;grid-template-rows:auto minmax(0,1fr)}
+ #cena h1{font-size:46px;padding:18px 24px 10px}
+ #nichos{height:auto;grid-template:minmax(0,2.1fr) minmax(0,1fr)/1fr 1fr;gap:16px 24px;padding:0 24px 18px}
+ #vagos{grid-column:1/3;grid-template:minmax(0,1fr)/repeat(3,1fr);gap:20px;padding:0}
+ .nicho .nome{font-size:32px}.nicho .estado{font-size:16px}.vago .placa{font-size:15px;padding:3px}
+ #topo,#form{padding-left:24px;padding-right:24px}#msgs{padding:24px}
+}
+@media(max-width:899px){.vago i{display:none}}
+.vago i{font-style:normal}
+@media(max-width:520px){.tres .nicho .nome{font-size:18px!important}.tres .nicho .estado{font-size:13px!important}.tres .nicho .placa{padding:1px 8px 3px}#topo p{display:none}#topo button{padding:6px 10px;font-size:15px}}
+@media(max-height:520px) and (max-width:899px){#nichos{height:130px}#cena h1{display:none}}
+/* sala 3D */
+#tela3d{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:none;cursor:grab}
+#btSala{display:none;position:absolute;right:12px;top:8px;background:#170d12;border-color:#7d5a2b;font-size:15px}
+#btSala:hover{background:var(--lift)}
+#cena.tres{display:block;height:clamp(230px,43vh,460px)}
+.tres #btSala{display:block}.tres #livros,.tres #vagos,.tres .nicho svg{display:none}
+.tres h1{pointer-events:none;width:max-content}
+#cena.tres #nichos{position:absolute;inset:0;height:auto;padding:0;display:block;pointer-events:none}
+.tres .ativo{position:absolute;left:0;top:0;width:auto;pointer-events:auto;min-height:0}
+.tres .nicho .placa{width:max-content;border:1px solid #7d5a2b;border-radius:6px;padding:3px 12px 5px;background:#140b10e6}
+.tres .ativo[aria-pressed=true] .placa{border-color:var(--gold)}
+.tres .nicho .nome{font-size:21px}.tres .nicho .estado{font-size:14px;white-space:nowrap}
+.sala #chat{display:none}body.sala{grid-template:minmax(0,1fr)/minmax(0,1fr)}.sala #cena.tres{height:100%;border:0}
+@media(min-width:900px){#cena.tres{height:100%}body:not(.sala):has(.tres){grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.tres .nicho .nome{font-size:25px}}
+@media(max-height:520px) and (max-width:899px){#cena.tres{height:45vh}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-quem="arcano">
+<header id="cena">
+  <svg id="livros" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 800 900"></svg>
+  <h1>Os Ocultistas</h1>
+  <div id="nichos"></div>
+  <button id="btSala" type="button">Ver só a sala</button>
+</header>
+<main id="chat">
+  <div id="topo">
+    <div><h2 id="titulo">Arcano</h2><p id="papel"></p></div>
+    <button id="btLista" type="button" aria-expanded="false" aria-controls="lista">Conversas</button>
+    <button id="btNova" type="button">Nova</button>
+  </div>
+  <section id="lista" hidden aria-label="Conversas salvas"></section>
+  <div id="msgs" tabindex="0" aria-label="Conversa"></div>
+  <form id="form">
+    <div id="linha">
+      <textarea id="caixa" rows="1" aria-label="Mensagem"></textarea>
+      <button id="enviar" type="submit">Enviar</button>
+    </div>
+    <label id="web" hidden><input id="webOn" type="checkbox"> Pesquisar na web</label>
+    <p id="aviso" role="status" hidden></p>
+  </form>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+
+/* ---------- agentes ---------- */
+const BASE=`Você faz parte dos Ocultistas, uma equipe de agentes. Esta conversa acontece numa página web.
+Responda no idioma da pessoa (normalmente português do Brasil). Use Markdown simples. Vá direto ao resultado e seja breve quando o pedido for simples.
+Você NÃO tem acesso aos arquivos, programas, e-mails ou projetos da pessoa, não executa código e não agenda nada. Nunca diga que fez ou testou algo que não fez. Quando o pedido exigir mexer em arquivos do computador, entregue o que der aqui e diga que o agente de mesmo nome no Claude Code pode aplicar.
+Equipe atual: Arcano (principal) e Alquimista (desenvolvimento). Vidente (pesquisa), Ampulheta (rotinas) e Selo (revisão e segurança) ainda não existem.
+Você tem um leve ar de mistério só no tom da conversa, nunca em código ou documentos, e nunca às custas da clareza.`;
+const AG={
+ arcano:{nome:'Arcano',papel:'Planeja, delega e confere',
+  ola:'As cartas estão na mesa. O que vamos resolver?',
+  ideias:['Me ajude a organizar as prioridades da minha semana','Planeje um site simples e peça o código ao Alquimista','Quais tarefas do meu dia eu poderia automatizar?'],
+  regras:`Você é o Arcano, o agente principal: calmo, estratégico, de poucas palavras. Entenda o objetivo, planeje e entregue pronto. Só pergunte quando a resposta mudar o que você vai fazer.`,
+  delega:`Para tarefas de programação que peçam código de verdade, chame o Alquimista com a ferramenta chamar_alquimista, uma vez, com uma tarefa completa, pois ele não vê esta conversa. A pessoa vê a resposta inteira dele na página: não repita o código, apenas confira, aponte problemas e conclua em poucas frases. Para perguntas simples, responda você mesmo.`},
+ alquimista:{nome:'Alquimista',papel:'Cria e corrige código',
+  ola:'O laboratório está aceso. Qual é a fórmula?',
+  ideias:['Crie uma página de apresentação em HTML e CSS','Explique um erro que vou colar aqui','Escreva um script que organize fotos por data'],
+  regras:`Você é o Alquimista, o desenvolvedor: curioso e perfeccionista. Em bugs, explique a causa antes da correção. Entregue código completo e utilizável, em blocos com a linguagem indicada, e diga como rodar e como testar. Deixe claro que o código não foi executado quando isso importar. Nunca peça nem escreva senhas e chaves.`}
+};
+const VAGOS=[['vidente','Vidente'],['ampulheta','Ampulheta'],['selo','Selo']];
+
+/* ---------- desenhos ---------- */
+const arco=(c,dentro,id)=>`<svg viewBox="0 0 200 240" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+<defs><clipPath id="c${id}"><path d="M14 240V96Q14 10 100 10T186 96V240Z"/></clipPath><radialGradient id="g${id}" cy=".45"><stop stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs>
+<g clip-path="url(#c${id})"><path fill="#150b11" d="M0 0h200v240H0z"/><g fill="none" stroke="#2b1a22" stroke-width="3"><path d="M0 60h200M0 110h200M0 160h200M0 210h200M60 10v50M140 10v50M30 60v50M100 60v50M170 60v50M60 110v50M140 110v50M30 160v50M100 160v50M170 160v50"/></g>
+<ellipse class="brilho" cx="100" cy="118" rx="105" ry="120" fill="url(#g${id})"/>${dentro}</g>
+<path class="moldura" d="M14 240V96Q14 10 100 10T186 96V240" fill="none" stroke="#7d5a2b" stroke-width="5"/></svg>`;
+const carta=(x,y,r,s,f)=>`<g transform="translate(${x} ${y}) rotate(${r})"><g class="flutua ${f}"><rect x="-13" y="-20" width="26" height="40" rx="3" fill="#efe0bd"/><rect x="-10" y="-17" width="20" height="34" rx="2" fill="#3a2360" stroke="#d9ad5b"/>${s}</g></g>`;
+const ARTE={
+arcano:arco('#8a5cf0',`
+<path d="M38 240C42 172 62 138 100 132c38 6 58 40 62 108Z" fill="#3d2766"/><path d="M100 132c38 6 58 40 62 108h-46c6-40 0-80-16-108Z" fill="#2a1a49"/>
+<path d="M86 142h28l10 98H76Z" fill="#1d1233"/><path d="M86 142 76 240M114 142l10 98" stroke="#d9ad5b" stroke-width="3"/>
+<path d="M100 34C64 44 52 84 58 128q8 22 42 24 34-2 42-24c6-44-6-84-42-94Z" fill="#4b3180"/><path d="M100 34c36 10 48 50 42 94q-8 22-42 24c22-22 26-78 0-118Z" fill="#33205a"/>
+<path d="M100 60c-22 8-30 34-26 60q6 18 26 22 20-4 26-22c4-26-4-52-26-60Z" fill="#0c0611" stroke="#d9ad5b" stroke-width="3"/>
+<g class="olho" fill="#d3b8ff"><path d="M80 100q9-7 16 3-9 4-16-3ZM120 100q-9-7-16 3 9 4 16-3Z"/></g>
+<circle cx="100" cy="160" r="9" fill="#d9ad5b"/><circle cx="100" cy="160" r="4" fill="#8a5cf0"/>
+<path d="M46 196q-8-16 6-22 14-2 20 12l-8 14ZM154 196q8-16-6-22-14-2-20 12l8 14Z" fill="#4b3180"/><path d="M50 178q4-12 12-6l6 10ZM150 178q-4-12-12-6l-6 10Z" fill="#c9a88e"/>
+${carta(40,138,-16,'<path d="M-7 0q7-8 14 0-7 8-14 0Z" fill="none" stroke="#efe0bd" stroke-width="1.5"/><circle r="2.5" fill="#d9ad5b"/>','')}
+${carta(160,138,16,'<path d="M4-9a9 9 0 1 0 0 18 12 12 0 0 1 0-18Z" fill="#d9ad5b"/>','f2')}
+${carta(152,78,28,'<path d="M0-10 3-3 10 0 3 3 0 10-3 3-10 0-3-3Z" fill="#d9ad5b"/>','f3')}`,'ar'),
+alquimista:arco('#4fae55',`
+<path d="M40 240c2-62 20-96 60-100 40 4 58 38 60 100Z" fill="#26372c"/><path d="M100 140c40 4 58 38 60 100h-40Z" fill="#18261e"/>
+<path d="M76 156h48l10 84H66Z" fill="#7a4a2a"/><path d="M106 156h18l10 84h-22Z" fill="#5a331d"/><path d="M80 156 88 136M120 156l-8-20" stroke="#7a4a2a" stroke-width="6"/><path d="M82 196h36v22H82Z" fill="#5a331d" stroke="#d9ad5b" stroke-width="2"/>
+<path d="M66 84q0-30 34-30t34 30v28q-6 34-34 34t-34-34Z" fill="#17201b"/>
+<path d="M74 82q4-18 26-18t26 18v22q-2 18-16 22L86 190 84 124q-10-6-10-20Z" fill="#d8c39a"/><path d="M100 64q26 0 26 18v22q-2 18-16 22L86 190l10-60Z" fill="#a98d63"/><path d="M93 132l14 8M91 150l8 5" stroke="#5a431f" stroke-width="2"/>
+<g><circle cx="86" cy="96" r="12" fill="#3a2a15" stroke="#d9ad5b" stroke-width="3"/><circle cx="116" cy="96" r="12" fill="#3a2a15" stroke="#d9ad5b" stroke-width="3"/><g class="olho" fill="#a6f59b"><circle cx="86" cy="96" r="7"/><circle cx="116" cy="96" r="7"/></g></g>
+<path d="M40 72q60-20 120 0-60 18-120 0Z" fill="#101713"/><path d="M68 68q2-40 32-42 30 2 32 42-32 10-64 0Z" fill="#1f2c24"/><path d="M68 60q32 10 64 0v8q-32 10-64 0Z" fill="#d9ad5b"/>
+<path d="M132 200q10-18 24-10l2 18-20 8Z" fill="#7a4a2a"/>
+<path d="M150 142h14v22l16 30q4 12-8 12h-30q-12 0-8-12l16-30Z" fill="#d7f0dc" opacity=".35"/><path d="M143 180h28l8 15q3 8-6 8h-32q-9 0-6-8Z" fill="#79dd70"/><path d="M147 142h20" stroke="#d9ad5b" stroke-width="5"/>
+<g fill="#a6f59b"><circle class="bolha" cx="153" cy="178" r="4"/><circle class="bolha b2" cx="161" cy="176" r="3"/><circle class="bolha b3" cx="157" cy="180" r="5"/></g>`,'al'),
+vidente:arco('#2d5f8f',`<path d="M44 240c4-90 14-150 56-156 42 6 52 66 56 156Z" fill="#24354a"/><path d="M100 84c42 6 52 66 56 156h-40Z" fill="#192636"/><path d="M78 116h44v13H78Z" fill="#8aa5bd"/><circle cx="100" cy="190" r="27" fill="#416f96"/><path d="M82 184q8-16 22-15" fill="none" stroke="#c4dcee" stroke-width="4"/>`,'vi'),
+ampulheta:arco('#8f7428',`<path d="M58 70h84v12H58ZM58 218h84v12H58Z" fill="#8d6c34"/><path d="M68 82h64q0 44-26 68 26 24 26 68H68q0-44 26-68-26-24-26-68Z" fill="#54461f"/><path d="M76 108h48q-6 22-24 38-18-16-24-38ZM76 218q2-26 24-36 22 10 24 36Z" fill="#c9a546"/><path d="M100 146v40" stroke="#c9a546" stroke-width="3"/>`,'am'),
+selo:arco('#8f2f2f',`<path d="M36 240q0-70 38-80h52q38 10 38 80Z" fill="#4c3a3f"/><path d="M100 160h26q38 10 38 80h-64Z" fill="#35282d"/><path d="M68 150V96q4-36 32-38 28 2 32 38v54l-32 16Z" fill="#64525a"/><path d="M100 58q28 2 32 38v54l-32 16Z" fill="#47383f"/><path d="M76 106h48v9H76ZM97 115h6v36h-6Z" fill="#120a0d"/><circle cx="100" cy="202" r="20" fill="#9c3434"/><path d="M100 190v24M91 196l18 12M109 196l-18 12" stroke="#e0a7a0" stroke-width="3"/>`,'se')
+};
+{ // estantes
+ let s='',n=7;const r=()=>(n=n*16807%2147483647)/2147483647,cs=['#5b2a2b','#3f2b45','#2f4436','#6b4a28','#4a2030','#33384f','#5d3a22'];
+ for(let y=0;y<900;y+=100){for(let x=0;x<800;){const w=12+r()*18,h=58+r()*28,c=cs[r()*7|0];s+=`<path fill="${c}" d="M${x|0} ${y+90-h|0}h${w-2|0}V${y+90}h-${w-2|0}Z"/>`;if(r()>.5)s+=`<path fill="#a07c3e" d="M${x|0} ${y+100-h|0}h${w-2|0}v3h-${w-2|0}Z"/>`;x+=w}s+=`<path fill="#43241c" d="M0 ${y+90}h800v10H0z"/>`}
+ $('livros').innerHTML=s+'<path fill="#1d1117" opacity=".62" d="M0 0h800v900H0z"/>';
+}
+$('nichos').innerHTML=Object.entries(AG).map(([k,a])=>`<button type="button" class="nicho ativo" id="n-${k}" data-quem="${k}" aria-pressed="false">${ARTE[k]}<span class="placa"><span class="nome">${a.nome}</span><span class="estado">Parado</span></span></button>`).join('')
+ +`<div id="vagos">${VAGOS.map(([k,n])=>`<div class="nicho vago">${ARTE[k]}<span class="placa">${n}<i>, em breve</i></span></div>`).join('')}</div>`;
+
+/* ---------- estado ---------- */
+let quem='arcano',convs=new Map(),atual=null,run=null,erro=null,sample=null,col=null,temTools=false,tocou=false,semDb=false,c3=null;
+const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const minhas=()=>[...convs.values()].filter(c=>c.agent===quem).sort((a,b)=>b.updated-a.updated);
+const avisa=t=>{$('aviso').hidden=!t;$('aviso').textContent=t||''};
+
+/* ---------- texto das respostas ---------- */
+function copia(b,t){b.onclick=async()=>{try{await navigator.clipboard.writeText(t);b.textContent='Copiado'}catch{b.textContent='Não foi possível copiar'}setTimeout(()=>b.textContent='Copiar',1600)}}
+function texto(t){
+ const d=el('div','txt');
+ if(!window.marked||!window.DOMPurify){d.classList.add('puro');d.textContent=t;return d}
+ d.innerHTML=DOMPurify.sanitize(marked.parse(t,{breaks:true}),{ALLOWED_TAGS:'p br strong em del code pre ul ol li h1 h2 h3 h4 h5 h6 blockquote table thead tbody tr th td a hr'.split(' '),ALLOWED_ATTR:['href','start'],ALLOW_DATA_ATTR:false});
+ for(const a of d.querySelectorAll('a')){if(/^https:\/\//.test(a.getAttribute('href')||'')){a.target='_blank';a.rel='noopener noreferrer'}else a.removeAttribute('href')}
+ for(const p of d.querySelectorAll('pre')){const w=el('div','bloco'),b=el('button','','Copiar');b.type='button';copia(b,p.textContent);p.replaceWith(w);w.append(b,p)}
+ for(const t of d.querySelectorAll('table')){const w=el('div','tab');t.replaceWith(w);w.append(t)}
+ return d}
+function noMsg(m,vivo){
+ if(m.r==='u')return el('div','eu',m.t);
+ if(m.r==='d'){const d=el('div','deleg');d.append(el('div','quem','Alquimista, chamado pelo Arcano'),el('p','tarefa',m.task));
+  if(vivo)d.append(m.t?texto(m.t):el('div','nota','Preparando a fórmula…'));
+  else{const x=el('details');x.open=true;x.append(el('summary','','Resposta do Alquimista'),texto(m.t));if(m.cut)x.append(el('p','nota','Esta resposta foi interrompida antes do fim.'));d.append(x)}
+  return d}
+ const d=el('div','ele');d.append(el('div','quem',AG[quem].nome),m.t?texto(m.t):el('div','nota',vivo||''));
+ if(m.src?.length){const u=el('ul','fontes');for(const s of m.src){const li=el('li');if(/^https?:\/\//.test(s.url)){const a=el('a','',s.title||s.url);a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';li.append(a)}else li.textContent=s.title||'';u.append(li)}d.append(u)}
+ if(m.cut)d.append(el('p','nota','Esta resposta foi interrompida antes do fim.'));
+ if(!vivo&&m.t){const a=el('div','acoes'),b=el('button','','Copiar');b.type='button';copia(b,m.t);a.append(b);d.append(a)}
+ return d}
+
+/* ---------- tela ---------- */
+function estados(){
+ for(const k in AG){const n=$('n-'+k);n.setAttribute('aria-pressed',k===quem);
+  let e='Parado';
+  if(run){if(run.conv.agent===k)e=run.d?'Esperando o Alquimista':run.t?'Respondendo':'Pensando';else if(run.d&&k==='alquimista')e='Trabalhando'}
+  n.classList.toggle('ocupado',e!=='Parado');const s=n.querySelector('.estado');if(s.textContent!==e)s.textContent=e;c3?.estado(k,e)}
+ const b=$('enviar');b.textContent=run?'Parar':'Enviar';b.disabled=!run&&!sample}
+let vivoEl=null;
+function desenhaVivo(){
+ const m=$('msgs'),perto=m.scrollHeight-m.scrollTop-m.clientHeight<90;
+ if(!run||run.conv!==atual){vivoEl?.remove();vivoEl=null;return}
+ const n=el('div');n.style.display='contents';
+ for(const d of run.feitos)n.append(noMsg(d));
+ if(run.d)n.append(noMsg(run.d,true));
+ if(!run.d||run.t)n.append(noMsg({r:'a',t:run.t},run.web?'Consultando fontes…':'Pensando…'));
+ vivoEl?vivoEl.replaceWith(n):m.append(n);vivoEl=n;if(perto)m.scrollTop=m.scrollHeight}
+function desenha(){
+ const a=AG[quem],m=$('msgs');document.body.dataset.quem=quem;c3?.foco(quem);
+ $('titulo').textContent=a.nome;$('papel').textContent=a.papel;$('caixa').placeholder='Fale com o '+a.nome;
+ m.replaceChildren();vivoEl=null;
+ if(!atual?.msgs.length){const v=el('div');v.id='vazio';v.append(el('p','',a.ola));for(const i of a.ideias){const b=el('button','',i);b.type='button';b.onclick=()=>{$('caixa').value=i;cresce();$('caixa').focus()};v.append(b)}m.append(v)}
+ else for(const x of atual.msgs)m.append(noMsg(x));
+ if(erro&&erro.conv===atual){const e=el('div','erro');e.setAttribute('role','alert');e.append(el('span','',erro.txt));if(erro.de_novo){const b=el('button','','Tentar de novo');b.type='button';b.onclick=()=>{if(run)return;const c=atual;while(c.msgs.length&&c.msgs.at(-1).r!=='u')c.msgs.pop();responde(c)};e.append(b)}m.append(e)}
+ desenhaVivo();estados();m.scrollTop=m.scrollHeight}
+function lista(){
+ const l=$('lista');l.replaceChildren();const cs=minhas();
+ if(!cs.length)l.append(el('p','nota',col||semDb?'Nenhuma conversa com o '+AG[quem].nome+' ainda.':'As conversas ainda estão carregando.'));
+ for(const c of cs){const d=el('div','item'),b=el('button','abre'),x=el('button','apaga','Apagar');b.type=x.type='button';
+  b.setAttribute('aria-current',c===atual);b.append(el('span','',c.title),el('small','',new Date(c.updated).toLocaleString('pt-BR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})));
+  b.onclick=()=>{atual=c;tocou=true;fecha();desenha()};
+  x.disabled=run?.conv===c;
+  x.onclick=async()=>{if(!x.classList.contains('certeza')){x.classList.add('certeza');x.textContent='Apagar mesmo?';return}
+   x.disabled=true;try{if(col)await col.doc(c.id).delete();convs.delete(c.id);if(atual===c)atual=null;lista();desenha()}catch{x.disabled=false;avisa('Não foi possível apagar a conversa. Tente de novo.')}};
+  d.append(b,x);l.append(d)}}
+const fecha=()=>{$('lista').hidden=true;$('btLista').setAttribute('aria-expanded','false')};
+const cresce=()=>{const c=$('caixa');c.style.height='auto';c.style.height=Math.min(160,c.scrollHeight+2)+'px'};
+
+/* ---------- conversa com o Claude ---------- */
+const ERR={not_granted:'A página não tem permissão para usar o Claude. Recarregue e permita o uso para conversar.',sampling_disabled:'O Claude não está disponível para esta conta.',rate_limited:'Muitos pedidos em pouco tempo. Espere um pouco e tente de novo.',session_expired:'Sua sessão expirou. Entre de novo no Claude.',refused:'O Claude não pôde responder a este pedido. Tente reformular.',prompt_too_large:'A mensagem é longa demais. Envie um trecho menor.',empty_completion:'A resposta veio vazia. Tente reformular o pedido.'};
+const frase=e=>e?.reason==='usage_limit'?'Você chegou ao limite de uso do seu plano do Claude. Tente mais tarde.':ERR[e?.code]||'A resposta falhou no caminho.';
+const SEM_VOLTA=['not_granted','sampling_disabled','refused','prompt_too_large'];
+function turnos(c,extra){
+ const ts=[];let n=0;
+ for(const m of [...c.msgs].reverse()){if(!m.t)continue;
+  const t=m.r==='d'?`[Registro da página: o Alquimista foi chamado para "${m.task}" e respondeu]\n${m.t}`:m.t;
+  n+=t.length;if(n>110000&&ts.length)break;ts.unshift({role:m.r==='a'?'assistant':'user',content:t})}
+ return [{role:'user',content:`${BASE}\n\n${AG[c.agent].regras}\n${extra}\nHoje é ${new Date().toLocaleDateString('pt-BR',{dateStyle:'full'})}.\n\nA conversa começa agora.`},...ts]}
+async function responde(c){
+ erro=null;const web=$('webOn').checked&&!$('web').hidden,ctl=new AbortController();
+ const r=run={conv:c,t:'',d:null,feitos:[],ctl,web};
+ const op={cache:false,signal:ctl.signal,onText:({text})=>{r.t=text;desenhaVivo();estados()}};
+ let extra='';
+ if(web){op.webSearch=true;extra='A pesquisa na web está ligada nesta resposta: use-a para fatos atuais.'+(c.agent==='arcano'?' Nesta resposta você não consegue chamar o Alquimista.':'')}
+ else if(c.agent==='arcano'&&temTools){extra=AG.arcano.delega;
+  op.tools=[{name:'chamar_alquimista',description:'Pede ao Alquimista, o desenvolvedor da equipe, que faça uma tarefa de programação. Devolve a resposta dele, que a pessoa também vê na página.',
+   inputSchema:{type:'object',properties:{tarefa:{type:'string',description:'Tarefa completa: objetivo, contexto, restrições e o que entregar.'}},required:['tarefa']},
+   async execute(i,ctx){
+    if(r.d||r.feitos.length)throw new Error('O Alquimista já foi chamado nesta resposta. Conclua com o que ele entregou.');
+    const d=r.d={r:'d',task:String(i.tarefa||'').slice(0,4000),t:''};desenhaVivo();estados();
+    try{const x=await sample([{role:'user',content:`${BASE}\n\n${AG.alquimista.regras}\nO Arcano está chamando você. Faça a tarefa sem perguntas, adotando escolhas sensatas e declarando-as.\n\nTarefa:\n${d.task}`}],{cache:false,signal:ctx.signal,onText:({text})=>{d.t=text;desenhaVivo()}});
+     d.t=x.text;if(x.truncated)d.cut=true;r.feitos.push(d);return x.text.slice(0,24000)}
+    catch(e){if(e?.code==='refused')d.t='';else if(e?.text)d.t=e.text;if(d.t){d.cut=true;r.feitos.push(d)}throw new Error('O Alquimista não conseguiu terminar. Responda você mesmo com o que for possível e avise a pessoa.')}
+    finally{r.d=null;desenhaVivo();estados()}}}]}
+ desenha();
+ try{const x=await sample(turnos(c,extra),op);
+  const m={r:'a',t:x.text};if(x.truncated)m.cut=true;
+  if(x.sources?.length)m.src=x.sources.slice(0,8).map(s=>({url:String(s.url),title:String(s.title||'').slice(0,160)}));
+  c.msgs.push(...r.feitos,m)}
+ catch(e){c.msgs.push(...r.feitos);if(e?.text)c.msgs.push({r:'a',t:e.text,cut:true});
+  if(e?.code!=='cancelled')erro={conv:c,txt:frase(e),de_novo:!SEM_VOLTA.includes(e?.code)}}
+ run=null;c.updated=Date.now();
+ if(c===atual)desenha();else estados();
+ salva(c)}
+async function salva(c){
+ c.sujo=true;if(!col)return;
+ try{await col.doc(c.id).set(JSON.parse(JSON.stringify({agent:c.agent,title:c.title,updated:c.updated,msgs:c.msgs})));c.sujo=false;avisa('')}
+ catch(e){avisa(e?.code==='quota_exceeded'?'O espaço para conversas acabou. Apague algumas antigas.':'Esta conversa ainda não foi salva. Ela será salva na próxima mensagem.')}}
+function envia(){
+ const t=$('caixa').value.trim();if(!t||!sample||run)return;
+ if(atual&&new Blob([JSON.stringify(atual.msgs)]).size>150000){avisa('Esta conversa ficou longa demais. Comece uma nova para continuar.');return}
+ if(new Blob([t]).size>60000){avisa('A mensagem é longa demais. Envie um trecho menor.');return}
+ avisa('');tocou=true;
+ if(!atual){atual={id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),agent:quem,title:t.replace(/\s+/g,' ').slice(0,60),updated:Date.now(),msgs:[]};convs.set(atual.id,atual)}
+ atual.msgs.push({r:'u',t});atual.updated=Date.now();$('caixa').value='';ls.set('oc-rascunho','');cresce();fecha();responde(atual)}
+
+/* ---------- ações ---------- */
+$('form').onsubmit=e=>{e.preventDefault();run?run.ctl.abort():envia()};
+$('caixa').oninput=()=>{cresce();ls.set('oc-rascunho',$('caixa').value)};
+$('caixa').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();envia()}};
+$('btNova').onclick=()=>{atual=null;tocou=true;fecha();desenha();$('caixa').focus()};
+$('btLista').onclick=()=>{const l=$('lista');if(!l.hidden)return fecha();lista();l.hidden=false;$('btLista').setAttribute('aria-expanded','true')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fecha()});
+for(const k in AG)$('n-'+k).onclick=()=>{if(k===quem)return;quem=k;ls.set('oc-quem',k);fecha();atual=run?.conv.agent===k?run.conv:minhas()[0]||null;desenha()};
+
+/* ---------- sala 3D (cena.js) ---------- */
+window.OC={quem:()=>quem,escolhe:k=>$('n-'+k).click(),liga(c){c3=c;estados()}};
+$('btSala').onclick=()=>{const s=document.body.classList.toggle('sala');$('btSala').textContent=s?'Abrir conversa':'Ver só a sala'};
+
+/* ---------- início ---------- */
+if(AG[ls.get('oc-quem')])quem=ls.get('oc-quem');
+$('caixa').value=ls.get('oc-rascunho')||'';desenha();cresce();
+const usa=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+(async()=>{
+ sample=await usa('sample');
+ if(!sample){avisa('Os agentes só respondem com a página aberta no claude.ai, com a sua conta.');estados();return}
+ const l=await sample.limits().catch(()=>null);temTools=!!l?.tools;$('web').hidden=!l?.webSearch;estados()})();
+(async()=>{
+ const semSalvar=()=>{semDb=true;avisa('As conversas desta visita não serão salvas.')};
+ const [db,user]=await Promise.all([usa('db'),usa('user')]);const id=await user?.id?.();
+ if(!db||!id){semDb=true;if(window.claude)semSalvar();return}
+ col=db.collection('data/users/'+id);
+ const tempo=setTimeout(()=>avisa('As conversas salvas estão demorando para carregar.'),10000);
+ col.onSnapshot(s=>{
+  if(!s.metadata.fromCache){clearTimeout(tempo);if($('aviso').textContent.includes('demorando'))avisa('')}
+  const novo=new Map();
+  for(const d of s.docs){const v=d.data(),velho=convs.get(d.id);if(!AG[v.agent]||!Array.isArray(v.msgs))continue;
+   if(velho&&(velho.sujo||run?.conv===velho||velho.updated>=v.updated)){novo.set(d.id,velho);continue}
+   const c=velho||{id:d.id};Object.assign(c,{agent:v.agent,title:String(v.title||'Conversa'),updated:+v.updated||0,msgs:v.msgs.map(m=>({...m,t:String(m.t??'')}))});novo.set(d.id,c);if(c===atual)setTimeout(desenha)}
+  for(const [k,c] of convs)if(!novo.has(k)&&(c.sujo||run?.conv===c||s.metadata.fromCache))novo.set(k,c);
+  convs=novo;
+  if(atual&&!convs.has(atual.id)){atual=null;desenha()}
+  if(!tocou&&!atual&&minhas()[0]){atual=minhas()[0];desenha()}
+ },()=>{clearTimeout(tempo);col=null;semSalvar()});
+ for(const c of convs.values())if(c.sujo&&run?.conv!==c)salva(c);
+})();
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="cena.js"></script>
+</body>
+</html>
