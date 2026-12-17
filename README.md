@@ -1,28 +1,25 @@
 # Os Ocultistas
 
-Uma equipe de agentes de IA que vive numa biblioteca 3D. Você conversa com eles pela página e vê cada um pensar, trabalhar e chamar os colegas.
+![A biblioteca dos Ocultistas, com Arcano, Vidente e Alquimista trabalhando e Ampulheta e Selo dormindo nos nichos](imagens/sala.jpg)
 
-| Agente | Função | Situação |
+Os Ocultistas são uma equipe de agentes de IA que vive numa biblioteca misteriosa em 3D. Cada um tem personalidade, aparência e especialidade próprias.
+
+A ideia é tornar visível o trabalho dos agentes. Em vez de só esperar uma resposta na tela, você conversa com os personagens e os vê pensar, pesquisar, trabalhar e chamar os colegas quando precisam de ajuda.
+
+## A equipe
+
+| | Personagem | Papel |
 |---|---|---|
-| Arcano | Planeja, delega e confere | Ativo |
-| Alquimista | Cria e corrige código | Ativo |
-| Vidente | Pesquisa na web com fontes | Ativa |
-| Ampulheta | Rotinas agendadas | Em breve |
-| Selo | Revisão e segurança | Em breve |
+| <img src="imagens/arcano.jpg" width="160" alt="Arcano"> | **Arcano** | Líder da equipe. Entende o pedido, planeja, chama o especialista certo e confere o resultado. |
+| <img src="imagens/alquimista.jpg" width="160" alt="Alquimista"> | **Alquimista** | Desenvolvedor. Cria código e investiga a causa dos erros. |
+| <img src="imagens/vidente.jpg" width="160" alt="Vidente"> | **Vidente** | Pesquisadora. Busca informações na web e mostra as fontes. |
+| <img src="imagens/ampulheta.jpg" width="160" alt="Ampulheta"> | **Ampulheta** | Vai cuidar de rotinas e tarefas agendadas. *Ainda adormecida.* |
+| <img src="imagens/selo.jpg" width="160" alt="Selo"> | **Selo** | Vai cuidar de revisão e segurança. *Ainda adormecido.* |
 
-## Arquivos
+## Como a equipe trabalha
 
-- `index.html`: página, conversa, regras dos agentes e desenhos 2D
-- `cena.js`: sala 3D, personagens e animações (three.js)
-- `agentes/`: cópias dos agentes do Claude Code, que ficam em `~/.claude/agents/`
-- `testes/`: servidor local e respostas simuladas
+Você pode falar com o Arcano ou direto com um especialista. Quando um pedido envolve mais de uma área, o Arcano divide o trabalho, aciona os colegas e reúne tudo numa só resposta. A sala acompanha cada etapa: as animações mudam conforme o que cada personagem está fazendo.
 
-## Testar localmente
+## O projeto
 
-```bash
-python3 testes/servidor.py
-```
-
-Abra <http://localhost:8767/teste>. As respostas são simuladas. As respostas reais e as conversas salvas só funcionam com a página publicada como artifact no claude.ai.
-
-Sem WebGL, a página mostra os desenhos 2D. Para ver essa versão, abra `/teste?2d`.
+Os Ocultistas são um projeto pessoal em desenvolvimento, feito com HTML, CSS, JavaScript e three.js. A equipe ainda vai crescer, com novos personagens e habilidades.
